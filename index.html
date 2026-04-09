@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>モデル一覧検索</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Cuteness/Pop fonts (Google Fonts) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Montserrat:wght@700&display=swap">
+  <style>
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Zen Maru Gothic', 'Montserrat', 'Yu Gothic', 'Meiryo', sans-serif;
+      color: #e8f6ff;
+      min-height: 100vh;
+      padding: 32px 0;
+      background:
+        radial-gradient(900px 520px at 10% 10%, rgba(0, 255, 208, 0.14), rgba(0,0,0,0) 60%),
+        radial-gradient(780px 520px at 90% 12%, rgba(255, 0, 153, 0.12), rgba(0,0,0,0) 55%),
+        radial-gradient(820px 560px at 50% 95%, rgba(140, 0, 255, 0.10), rgba(0,0,0,0) 60%),
+        linear-gradient(135deg, #06070d 0%, #050816 45%, #070711 100%);
+    }
+
+    :root{
+      --bg0: #06070d;
+      --bg1: rgba(10, 14, 28, 0.62);
+      --panel: rgba(14, 16, 29, 0.66);
+      --panel2: rgba(10, 11, 20, 0.78);
+      --line: rgba(255, 255, 255, 0.10);
+      --text: #e8f6ff;
+      --muted: rgba(232, 246, 255, 0.72);
+      --cyan: #00ffd0;
+      --magenta: #ff0099;
+      --violet: #8c00ff;
+      --warning: #ff4d6d;
+      --shadowC: rgba(0, 255, 208, 0.22);
+      --shadowM: rgba(255, 0, 153, 0.18);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background:
+        linear-gradient(180deg, rgba(10, 12, 20, 0.82), rgba(10, 12, 20, 0.60));
+      border-radius: 22px;
+      box-shadow:
+        0 10px 60px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 0 34px rgba(0, 255, 208, 0.12),
+        0 0 40px rgba(255, 0, 153, 0.09);
+      padding: 44px 28px 54px 28px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      position: relative;
+      overflow: hidden;
+      animation: popBG 1.6s cubic-bezier(.77,0,.18,1) 1;
+    }
+
+    @keyframes popBG {
+      from { transform: scale(0.96); opacity: 0; }
+      70% { transform: scale(1.04);}
+      to { transform: scale(1); opacity: 1;}
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      letter-spacing: 1.5px;
+      margin-bottom: 28px;
+      font-weight: 700;
+      color: var(--text);
+      text-shadow:
+        0 0 10px rgba(0, 255, 208, 0.35),
+        0 0 18px rgba(255, 0, 153, 0.25),
+        0 0 36px rgba(140, 0, 255, 0.16);
+      font-family: 'Zen Maru Gothic', 'Montserrat', cursive, sans-serif;
+      position: relative;
+    }
+    h1::after {
+      content: '✦';
+      display: inline-block;
+      margin-left: 13px;
+      vertical-align: middle;
+      font-size: 1.5em;
+      color: var(--cyan);
+      filter: drop-shadow(0 0 10px rgba(0, 255, 208, 0.55));
+      animation: twinkle 1.8s infinite;
+    }
+    @keyframes twinkle {
+      0% { opacity: 1;}
+      30% { opacity: 0.7;}
+      60% { opacity: 1; transform: scale(1.14);}
+      100% { opacity: 1;}
+    }
+
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 19px;
+      margin-bottom: 35px;
+      background:
+        linear-gradient(180deg, rgba(12, 14, 24, 0.80), rgba(10, 11, 20, 0.56));
+      border-radius: 16px;
+      padding: 18px 6px 11px 6px;
+      box-shadow:
+        0 10px 40px rgba(0,0,0,0.45),
+        0 0 0 1px rgba(255,255,255,0.08),
+        0 0 22px rgba(0, 255, 208, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(10px);
+    }
+    .search-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      align-items: flex-start;
+      min-width: 130px;
+    }
+    .search-group label {
+      font-size: 1.05rem;
+      color: rgba(232, 246, 255, 0.82);
+      font-weight: 700;
+      margin-left: 4px;
+      margin-bottom: 3px;
+      letter-spacing: .5px;
+      font-family: 'Zen Maru Gothic', cursive, sans-serif;
+      text-shadow: 0 0 10px rgba(0, 255, 208, 0.18);
+    }
+    .search-bar select, .search-bar input {
+      padding: 9px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      font-size: 1.09rem;
+      background: rgba(8, 10, 18, 0.72);
+      color: var(--text);
+      font-family: 'Zen Maru Gothic', 'Yu Gothic', sans-serif;
+      transition: border 0.18s, box-shadow 0.25s;
+      box-shadow:
+        0 10px 26px rgba(0,0,0,0.25),
+        0 0 0 1px rgba(255,255,255,0.04) inset;
+    }
+    .search-bar select:focus,
+    .search-bar input:focus {
+      outline: none;
+      border: 1px solid rgba(0, 255, 208, 0.55);
+      box-shadow:
+        0 0 0 4px rgba(0, 255, 208, 0.10),
+        0 0 24px rgba(0, 255, 208, 0.18),
+        0 0 18px rgba(255, 0, 153, 0.10);
+    }
+    .search-bar input::placeholder {
+      color: rgba(232, 246, 255, 0.48);
+      font-family: 'Zen Maru Gothic', cursive, sans-serif;
+      opacity: 0.9;
+    }
+    .reset-btn {
+      background: linear-gradient(90deg, rgba(0,255,208,0.92) 0%, rgba(255,0,153,0.92) 60%, rgba(140,0,255,0.92) 100%);
+      color: #061017;
+      padding: 10px 26px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      cursor: pointer;
+      font-weight: bold;
+      margin-left: 18px;
+      box-shadow:
+        0 12px 28px rgba(0,0,0,0.32),
+        0 0 26px rgba(0, 255, 208, 0.16),
+        0 0 18px rgba(255, 0, 153, 0.12);
+      transition: background 0.25s, transform 0.11s;
+      position: relative;
+    }
+    .reset-btn:hover {
+      transform: translateY(-1px) scale(1.03);
+      /* sparkle hover icon */
+    }
+    .reset-btn::after {
+      content: "⌁";
+      position: absolute;
+      right: 9px;
+      top: 6px;
+      font-size: 1.11em;
+      color: rgba(6, 16, 23, 0.80);
+      opacity: 0.85;
+      pointer-events: none;
+      transition: transform 0.14s;
+    }
+    .reset-btn:hover::after{
+      transform: scale(1.2) rotate(-10deg);
+      color: rgba(6, 16, 23, 0.88);
+      opacity: 1;
+    }
+
+    /* CARD STYLING */
+    .card-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 24px;
+      margin-top: 26px;
+      padding-bottom: 6px;
+    }
+    .model-card {
+      background:
+        linear-gradient(180deg, rgba(14, 16, 29, 0.78), rgba(10, 11, 20, 0.72));
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow:
+        0 18px 60px rgba(0,0,0,0.50),
+        0 0 0 1px rgba(255,255,255,0.06) inset,
+        0 0 34px rgba(0, 255, 208, 0.10),
+        0 0 28px rgba(255, 0, 153, 0.08);
+      overflow: hidden;
+      transition: transform .15s, box-shadow .15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 375px;
+      position: relative;
+      padding-top: 13px;
+      z-index: 0;
+      backdrop-filter: blur(10px);
+    }
+    .model-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow:
+        0 26px 70px rgba(0,0,0,0.56),
+        0 0 0 1px rgba(255,255,255,0.10) inset,
+        0 0 42px rgba(0, 255, 208, 0.16),
+        0 0 40px rgba(255, 0, 153, 0.12);
+      border-color: rgba(0, 255, 208, 0.36);
+      z-index: 2;
+    }
+    .model-card::before {
+      content: "◈";
+      position: absolute;
+      right: 13px;
+      top: 13px;
+      font-size: 1.25rem;
+      color: rgba(0, 255, 208, 0.55);
+      opacity: 0.75;
+      pointer-events: none;
+      filter: drop-shadow(0 0 12px rgba(0, 255, 208, 0.35));
+    }
+    .model-image {
+      width: 100%;
+      max-width: 178px;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-top: 7px;
+      background: rgba(10, 11, 20, 0.80);
+      box-shadow:
+        0 14px 40px rgba(0,0,0,0.45),
+        0 0 0 1px rgba(255,255,255,0.10);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: box-shadow 0.2s;
+    }
+    .model-card:hover .model-image {
+      box-shadow:
+        0 18px 52px rgba(0,0,0,0.55),
+        0 0 0 1px rgba(255,255,255,0.12),
+        0 0 26px rgba(0, 255, 208, 0.18),
+        0 0 22px rgba(255, 0, 153, 0.12);
+    }
+    .model-details {
+      margin: 19px 0 10px 0;
+      text-align: center;
+      width: 100%;
+      padding: 0 6px;
+    }
+    .model-name {
+      font-size: 1.19rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-family: 'Zen Maru Gothic', cursive, sans-serif;
+      text-shadow:
+        0 0 10px rgba(0, 255, 208, 0.24),
+        0 0 16px rgba(255, 0, 153, 0.14);
+      position: relative;
+    }
+    .model-name::after {
+      content: "✶";
+      display: inline-block;
+      margin-left: 7px;
+      font-size: 1em;
+      color: rgba(255, 0, 153, 0.82);
+      vertical-align: middle;
+      animation: popheart 2s infinite ease-in;
+      filter: drop-shadow(0 0 12px rgba(255, 0, 153, 0.35));
+    }
+    @keyframes popheart {
+      0%, 80%, 100% { transform: scale(1);}
+      50% { transform: scale(1.21);}
+    }
+    .model-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 6px;
+      justify-content: center;
+      margin-bottom: 9px;
+    }
+    .tag {
+      background:
+        linear-gradient(90deg, rgba(0, 255, 208, 0.12) 0%, rgba(255, 0, 153, 0.10) 60%, rgba(140, 0, 255, 0.10) 100%);
+      color: rgba(232, 246, 255, 0.86);
+      padding: 2.5px 16px;
+      border-radius: 13px;
+      font-size: 1.01rem;
+      font-weight: 700;
+      font-family: 'Zen Maru Gothic', cursive, sans-serif;
+      letter-spacing: 0.8px;
+      box-shadow:
+        0 12px 26px rgba(0,0,0,0.24),
+        0 0 18px rgba(0, 255, 208, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: color 0.13s, background 0.14s;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 2px;
+    }
+    .tag:hover {
+      background:
+        linear-gradient(90deg, rgba(0, 255, 208, 0.26) 0%, rgba(255, 0, 153, 0.22) 60%, rgba(140, 0, 255, 0.22) 100%);
+      color: var(--text);
+      transform: translateY(-1px) scale(1.04);
+      border-color: rgba(0, 255, 208, 0.40);
+    }
+    .model-info {
+      font-size: 1.01rem;
+      color: rgba(232, 246, 255, 0.78);
+      background: rgba(8, 10, 18, 0.62);
+      padding: 7px 0;
+      border-radius: 12px;
+      margin-bottom: 7px;
+      font-family: 'Zen Maru Gothic', cursive, sans-serif;
+      letter-spacing: 0.3px;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    /* "No model found" message styling */
+    .no-model-found {
+      text-align: center;
+      grid-column: 1/-1;
+      padding: 50px 0;
+      color: rgba(232, 246, 255, 0.86);
+      font-family: 'Zen Maru Gothic', cursive, sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 1px;
+      font-weight: bold;
+      background: rgba(10, 11, 20, 0.62);
+      border-radius: 16px;
+      margin-top: 22px;
+      box-shadow:
+        0 20px 60px rgba(0,0,0,0.46),
+        0 0 0 1px rgba(255,255,255,0.10),
+        0 0 24px rgba(255, 0, 153, 0.10);
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .no-model-found::before {
+      content: "⛔";
+      font-size: 2rem;
+      margin-right: 13px;
+      vertical-align: middle;
+      color: rgba(255, 0, 153, 0.85);
+      filter: drop-shadow(0 0 12px rgba(255, 0, 153, 0.24));
+    }
+
+    /* Responsive for mobile */
+    @media (max-width: 650px) {
+      .container {
+        padding: 14px 2px 19px 2px;
+        border-radius: 15px 9px 15px 12px;
+      }
+      .search-bar {
+        gap: 10px;
+        padding: 10px 1px 8px 1px;
+      }
+      h1 {
+        font-size: 1.37rem;
+      }
+      .model-card {
+        padding-top: 6px;
+        min-height: 310px;
+      }
+    }
+    /* Kawaii sparkle decorator */
+    .sparkle-deco {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 1.3em;
+      user-select: none;
+      color: rgba(0, 255, 208, 0.72);
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 2;
+      filter: drop-shadow(0 0 10px rgba(0, 255, 208, 0.45)) drop-shadow(0 0 18px rgba(255, 0, 153, 0.18));
+    }
+    .sparkle-deco-2 {
+      position: absolute;
+      bottom: 8px;
+      right: 26px;
+      font-size: 1.2em;
+      color: rgba(255, 0, 153, 0.65);
+      opacity: 0.82;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 0 12px rgba(255, 0, 153, 0.30));
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="sparkle-deco">✦</span>
+    <span class="sparkle-deco-2">◈</span>
+    <h1>モデル一覧検索</h1>
+    <form class="search-bar" id="searchForm" onsubmit="return false;">
+      <div class="search-group">
+        <label for="height">身長</label>
+        <select id="height" name="height">
+          <option value="">指定なし</option>
+          <option value="150-159">150-159cm</option>
+          <option value="160-169">160-169cm</option>
+          <option value="170-179">170-179cm</option>
+          <option value="180-">180cm以上</option>
+        </select>
+      </div>
+      <div class="search-group">
+        <label for="age">年齢</label>
+        <select id="age" name="age">
+          <option value="">指定なし</option>
+          <option value="10-19">10代</option>
+          <option value="20-29">20代</option>
+          <option value="30-39">30代</option>
+          <option value="40-">40歳以上</option>
+        </select>
+      </div>
+      <div class="search-group">
+        <label for="keyword">名前検索</label>
+        <input type="text" id="keyword" name="keyword" placeholder="名前で検索">
+      </div>
+      <button class="reset-btn" type="button" id="resetBtn">リセット</button>
+    </form>
+
+    <div class="card-list" id="cardList">
+      <!-- JSでカードをここに挿入 -->
+    </div>
+  </div>
+
+  <script>
+let MODEL_DATA = [];
+
+function parseCsv(text) {
+  // Minimal CSV parser: supports quoted fields and commas inside quotes
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+
+    if (ch === '"') {
+      // Handle escaped quotes ("")
+      if (inQuotes && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+      continue;
+    }
+
+    if (!inQuotes && (ch === ',' || ch === '\n' || ch === '\r')) {
+      if (ch === '\r' && text[i + 1] === '\n') i++; // CRLF
+      row.push(field);
+      field = '';
+      if (ch !== ',') {
+        // end of record
+        if (row.length === 1 && row[0].trim() === '') {
+          row = [];
+          continue;
+        }
+        rows.push(row);
+        row = [];
+      }
+      continue;
+    }
+
+    field += ch;
+  }
+
+  // flush last field/row
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+function normalizeModelsFromCsvRows(rows) {
+  if (!rows.length) return [];
+  const header = rows[0].map(h => (h || '').trim());
+  const idx = Object.fromEntries(header.map((h, i) => [h, i]));
+
+  const get = (r, key) => {
+    const i = idx[key];
+    if (i === undefined) return '';
+    return (r[i] ?? '').toString().trim();
+  };
+
+  return rows.slice(1)
+    .filter(r => r.some(v => (v ?? '').toString().trim() !== ''))
+    .map(r => {
+      const name = get(r, 'name');
+      const age = parseInt(get(r, 'age'), 10);
+      const heightRaw = get(r, 'height');
+      const height = parseInt(heightRaw.replace(/[^\d]/g, ''), 10);
+      const tagsRaw = get(r, 'tags');
+      const image = get(r, 'image');
+
+      const tags = tagsRaw
+        ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean)
+        : [];
+
+      return {
+        name,
+        age: Number.isFinite(age) ? age : 0,
+        height: Number.isFinite(height) ? height : 0,
+        tags,
+        image
+      };
+    })
+    .filter(m => m.name);
+}
+
+async function loadModelsFromCsv() {
+  const res = await fetch('./data.csv', { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Failed to load data.csv: ${res.status}`);
+  const text = await res.text();
+  const rows = parseCsv(text);
+  return normalizeModelsFromCsvRows(rows);
+}
+
+function filterModels({height, age, keyword}) {
+  return MODEL_DATA.filter(model => {
+    // 身長
+    if (height) {
+      const [min,max] = height.split('-');
+      if (max) {
+        if (!(model.height >= parseInt(min) && model.height <= parseInt(max))) return false;
+      } else {
+        if (model.height < parseInt(min)) return false;
+      }
+    }
+    // 年齢
+    if (age) {
+      const [min,max] = age.split('-');
+      if (max) {
+        if (!(model.age >= parseInt(min) && model.age <= parseInt(max))) return false;
+      } else {
+        if(model.age < parseInt(min)) return false;
+      }
+    }
+    // キーワード(名前)
+    if (keyword && !model.name.includes(keyword)) return false;
+    return true;
+  });
+}
+
+function createCard(model) {
+  return `
+    <div class="model-card">
+      <img class="model-image" src="${model.image}" alt="${model.name}">
+      <div class="model-details">
+        <div class="model-name">${model.name}</div>
+        <div class="model-tags">
+          ${model.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+        </div>
+        <div class="model-info">身長: ${model.height}cm / 年齢: ${model.age}歳</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCards(models) {
+  const cardList = document.getElementById('cardList');
+  if (!models.length) {
+    cardList.innerHTML = '<div class="no-model-found">該当するモデルが見つかりません。</div>';
+    return;
+  }
+  cardList.innerHTML = models.slice(0,10).map(createCard).join('');
+}
+
+function getSearchValues() {
+  return {
+    height: document.getElementById('height').value,
+    age: document.getElementById('age').value,
+    keyword: document.getElementById('keyword').value.trim()
+  };
+}
+
+// イベントセット
+function setUpEvents() {
+  ['height','age','keyword'].forEach(id => {
+    document.getElementById(id).addEventListener('input', onSearchChange);
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('height').value = '';
+    document.getElementById('age').value = '';
+    document.getElementById('keyword').value = '';
+    renderCards(MODEL_DATA.slice(0,10));
+  });
+}
+
+function onSearchChange() {
+  const filtered = filterModels(getSearchValues());
+  renderCards(filtered);
+}
+
+window.onload = async function() {
+  setUpEvents();
+  try {
+    MODEL_DATA = await loadModelsFromCsv();
+    renderCards(MODEL_DATA.slice(0,10));
+  } catch (e) {
+    console.error(e);
+    const cardList = document.getElementById('cardList');
+    cardList.innerHTML = '<div class="no-model-found">data.csv を読み込めませんでした。<br>このHTMLを「ファイル直開き」している場合、ローカルサーバーで開いてください。</div>';
+  }
+};
+  </script>
+</body>
+</html>
